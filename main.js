@@ -170,29 +170,32 @@ const vetSao = (() => {
   c.width = 256; c.height = 16;
   const g = c.getContext('2d'), im = g.createImageData(256, 16);
   for (let y = 0; y < 16; y++) for (let x = 0; x < 256; x++) {
-    const u = x / 255, k = abs(y - 7.5) / 7.5, a = u ** 2.6 * max(0, 1 - k / (.15 + .85 * u)) * smooth(1, .97, u), i = (y * 256 + x) * 4;
+    const u = x / 255, k = abs(y - 7.5) / 7.5, a = u ** 1.7 * max(0, 1 - k / (.15 + .85 * u)) * smooth(1, .97, u), i = (y * 256 + x) * 4;
     im.data[i] = im.data[i + 1] = im.data[i + 2] = 255;
     im.data[i + 3] = a * 255;
   }
   g.putImageData(im, 0, 0);
   return new THREE.CanvasTexture(c);
 })();
-const bang = Array.from({ length: 7 }, () => {
+const bang = Array.from({ length: 64 }, () => {
   const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).translate(-.5, 0, 0), new THREE.MeshBasicMaterial({ map: vetSao, color: 0xe6efff, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false, toneMapped: false }));
   m.matrixAutoUpdate = false;
   m.frustumCulled = false;
   m.visible = false;
   scene.add(m);
-  return { m, s: 9, p: new THREE.Vector3(), d: new THREE.Vector3(), dai: 1, v: 1 };
+  return { m, s: 9, p: new THREE.Vector3(), d: new THREE.Vector3(), dai: 1, v: 1, to: 1.5 };
 });
 let choBang = 6;
-function saoBang(tam) {
+const mauBang = ['#e6efff', '#e6efff', '#bfe0ff', '#ffe6bd', '#e0ccff'].map(C);
+// mua = true: thuộc trận mưa sao băng, mọi vệt rơi cùng một hướng
+function saoBang(tam, mua = false) {
   const b = bang.find(b => b.s > 1.3);
   if (!b) return;
-  const a = tam + rnd(-.6, .6), h = rnd(.5, .95), t = random() < .75 ? -1 : 1;
+  const lon = mua && random() < .14, a = tam + (mua ? rnd(-1, .85) : rnd(-.6, .6)), h = mua ? rnd(.4, 1.2) : rnd(.5, .95), t = mua || random() < .75 ? -1 : 1;
   b.p.set(-sin(a) * cos(h), sin(h), -cos(a) * cos(h)).multiplyScalar(190);
-  b.d.set(cos(a) * t, rnd(-.75, -.35), -sin(a) * t).normalize();
-  b.s = 0; b.dai = rnd(26, 46); b.v = rnd(75, 115);
+  b.d.set(cos(a) * t, mua ? rnd(-.72, -.6) : rnd(-.75, -.35), -sin(a) * t).normalize();
+  b.s = 0; b.dai = lon ? rnd(60, 85) : rnd(24, 48); b.v = lon ? rnd(95, 120) : rnd(75, 115); b.to = lon ? 3 : rnd(1.1, 1.8);
+  b.m.material.color.copy(mauBang[random() * 5 | 0]);
 }
 function bayBang(dt) {
   for (const b of bang) {
@@ -203,7 +206,7 @@ function bayBang(dt) {
     b.m.material.opacity = smooth(0, .2, b.s) * (1 - smooth(.7, 1.3, b.s)) * (1 - uDay.value);
     V0.copy(b.d).cross(b.p).normalize();
     V1.copy(b.d).cross(V0);
-    b.m.matrix.makeBasis(b.d, V0, V1).scale(V2.set(b.dai * smooth(0, .5, b.s) + 1, 1.5, 1)).setPosition(b.p.x + camera.position.x, b.p.y + camera.position.y, b.p.z + camera.position.z);
+    b.m.matrix.makeBasis(b.d, V0, V1).scale(V2.set(b.dai * smooth(0, .5, b.s) + 1, b.to, 1)).setPosition(b.p.x + camera.position.x, b.p.y + camera.position.y, b.p.z + camera.position.z);
   }
 }
 
@@ -973,6 +976,7 @@ thu.addEventListener('close', () => {
 
 /* ---------- Leo mái nhà ---------- */
 // leo: dat (dưới đất) → len → ngoi → xuong → dat
+let muaConLai = 0, choMua = 0, choVet = 0;                           // mưa sao băng: từng đợt, giữa các đợt có khoảng lặng
 let leo = 'dat', sEm = 0, sAnh = -1, choAnh = 0, ngua = .27, lucNgoi = 0, daGoiY = false, daUoc = false;
 function leoLen() {
   leo = 'len';
@@ -994,7 +998,9 @@ function capNhatLeo(t, dt) {
       leo = 'ngoi';
       lucNgoi = t;
       ngua = .27;
-      choBang = 2.5;
+      choBang = 1.5;
+      choMua = 5;
+      muaConLai = 0;
       noi(anh.visible ? NOEL.maiNha.cungAnh : NOEL.maiNha.ngoi, anh.visible ? anh : em, 5);
       keng(76, 83, 88);
     } else if (leo === 'xuong' && sEm === 0) { leo = 'dat'; em.userData.tu = undefined; vt.x = vt.z = 0; }
@@ -1012,8 +1018,18 @@ function capNhatLeo(t, dt) {
     const tren = leo === 'ngoi';
     choBang = tren ? rnd(1.2, 4) : rnd(9, 18);
     saoBang(goc);
-    if (tren && random() < .25) for (let i = 1; i < 5; i++) setTimeout(() => saoBang(goc), i * 260);
-    if (tren && !daUoc && t - lucNgoi > 6) { daUoc = true; noi(NOEL.maiNha.saoBang, anh.visible ? anh : em, 5); keng(84, 88, 91); }
+  }
+  if (leo === 'ngoi' && ngay < .3) {
+    if (muaConLai > 0) {
+      muaConLai -= dt;
+      const day = sin(PI * clamp(muaConLai / 16, 0, 1));             // thưa → dày → thưa
+      for (choVet -= dt * (2 + 22 * day) * (itChuyenDong ? .3 : 1); choVet < 0; choVet += rnd(.5, 1.5)) saoBang(goc, true);
+      if (muaConLai <= 0) choMua = rnd(6, 10);
+    } else if ((choMua -= dt) < 0) {
+      muaConLai = 16;
+      keng(84, 88, 91, 96);
+      if (!daUoc) { daUoc = true; noi(NOEL.maiNha.saoBang, anh.visible ? anh : em, 6); }
+    }
   }
   bayBang(dt);
   nutHD.classList.toggle('goc', leo === 'ngoi');                     // dời nút ra góc cho khỏi che người

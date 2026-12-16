@@ -39,6 +39,6 @@ const NOEL = {
     goiY: 'Nhà kia có thang lên mái kìa!',       // lúc đi ngang ngôi nhà
     ngoi: 'Oa, nhiều sao quá!',                   // khi ngồi một mình
     cungAnh: 'Bầu trời này anh tặng em đấy.',     // khi hai người cùng ngồi
-    saoBang: 'Sao băng kìa! Ước gì đi nào.',
+    saoBang: 'Mưa sao băng kìa! Ước gì đi nào.',
   },
 };
