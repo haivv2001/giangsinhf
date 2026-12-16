@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><path d=%22M16 2l11 24H5z%22 fill=%22%232f7a58%22/><path d=%22M14 26h4v5h-4z%22 fill=%22%235a3826%22/></svg>">
+<title>Đêm Giáng Sinh</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Grandstander:wght@600&family=Mali:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --dem: #0d1a38; --kem: #fff4df; --do: #c8303b; --do-dam: #9c1f2b; --vang: #ffd27a; --muc: #43222a;
+  --tieu-de: "Grandstander", "Segoe UI", sans-serif;
+  --chu: "Mali", "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--dem); color: var(--kem); font-family: var(--chu); }
+canvas#canh { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
+button { font: 600 1rem var(--chu); cursor: pointer; border: 0; }
+button:focus-visible { outline: 3px solid var(--vang); outline-offset: 3px; }
+.an { opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; }
+
+#mo-dau { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+  padding: 24px 24px max(7vh, 28px); text-align: center; transition: opacity .9s, visibility .9s;
+  background: linear-gradient(to top, rgba(9,17,42,.88), rgba(9,17,42,.5) 34%, transparent 62%); }
+#mo-dau h1 { font: 600 clamp(2.6rem, 9vw, 5.2rem)/1.1 var(--tieu-de); margin: 0; text-wrap: balance; text-shadow: 0 3px 24px rgba(6,12,32,.7); }
+#mo-dau p { margin: 10px 0 22px; max-width: 34ch; font-size: 1.08rem; line-height: 1.55; text-wrap: balance; }
+.nut { background: var(--do); color: #fff; padding: 13px 30px; border-radius: 999px; box-shadow: 0 5px 0 var(--do-dam); transition: transform .12s, box-shadow .12s; }
+.nut:hover { transform: translateY(-1px); box-shadow: 0 6px 0 var(--do-dam); }
+.nut:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--do-dam); }
+#mo-dau small { margin-top: 20px; font-size: .88rem; opacity: .85; }
+
+#dem, #nhac { position: fixed; top: max(14px, env(safe-area-inset-top)); background: rgba(13,26,56,.66); color: var(--kem);
+  border-radius: 999px; height: 44px; display: flex; align-items: center; transition: opacity .6s, visibility .6s; }
+#dem { left: 14px; padding: 0 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
+#nhac { right: 14px; padding: 0 18px; font-size: .95rem; }
+
+#loi { position: fixed; left: 0; top: 0; max-width: min(260px, 72vw); width: max-content; background: var(--kem); color: var(--muc); padding: 9px 15px;
+  border-radius: 16px; font-weight: 600; line-height: 1.4; text-align: center; text-wrap: balance; pointer-events: none; transition: opacity .3s, visibility .3s; will-change: transform; }
+#loi::after { content: ''; position: absolute; left: 50%; bottom: -7px; width: 14px; height: 14px; margin-left: -7px; background: inherit; transform: rotate(45deg); border-radius: 3px; }
+#loi.duoi::after { bottom: auto; top: -6px; }
+#loi.trai::after { left: auto; right: -6px; top: 50%; bottom: auto; margin: -7px 0 0; }
+#loi.phai::after { left: -6px; top: 50%; bottom: auto; margin: -7px 0 0; }
+
+#hanh-dong { position: fixed; left: 50%; bottom: max(34px, env(safe-area-inset-bottom)); transform: translateX(-50%); transition: opacity .3s, visibility .3s; white-space: nowrap; }
+#hanh-dong:hover { transform: translateX(-50%) translateY(-1px); }
+#hanh-dong:active { transform: translateX(-50%) translateY(4px); }
+
+#can { position: fixed; left: 26px; bottom: max(26px, env(safe-area-inset-bottom)); width: 112px; height: 112px; border-radius: 50%;
+  background: rgba(255,244,223,.14); border: 2px solid rgba(255,244,223,.4); touch-action: none; display: none; transition: opacity .5s; }
+#can i { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px; border-radius: 50%; background: var(--kem); opacity: .88; }
+@media (pointer: coarse) {
+  #can { display: block; }
+  #hanh-dong { left: auto; right: 24px; bottom: 58px; transform: none; }
+  #hanh-dong:hover { transform: none; }
+  #hanh-dong:active { transform: translateY(4px); }
+}
+
+dialog { border: 0; padding: 0; background: none; color: inherit; max-width: none; max-height: none; margin: auto; }
+dialog::backdrop { background: rgba(7,13,32,.62); }
+dialog[open] { animation: hien .5s cubic-bezier(.2,.9,.3,1.15); }
+@keyframes hien { from { opacity: 0; transform: translateY(30px) scale(.95); } }
+#thu .to { width: min(520px, calc(100vw - 32px)); max-height: calc(100dvh - 40px); overflow: auto; color: var(--muc);
+  padding: 34px clamp(22px, 6vw, 42px) 30px; border-radius: 10px; border: 10px solid transparent;
+  background: linear-gradient(var(--kem), var(--kem)) padding-box, repeating-linear-gradient(135deg, var(--do) 0 14px, #fff 14px 28px) border-box; }
+#thu h2 { font: 600 1.9rem var(--tieu-de); color: var(--do); margin: 0 0 12px; }
+#thu p { margin: 0 0 14px; line-height: 1.7; font-size: 1.05rem; }
+#thu .ky { text-align: right; font-weight: 600; color: var(--do); margin-bottom: 20px; }
+#thu .nut { display: block; margin: 0 auto 5px; }
+#xem figure { margin: 0; background: #fffdf8; color: var(--muc); padding: 12px 12px 0; border-radius: 4px; }
+#xem img { display: block; max-width: calc(100vw - 56px); max-height: calc(100dvh - 190px); margin: 0 auto; }
+#xem figcaption { text-align: center; font-weight: 600; font-size: 1.15rem; padding: 14px 8px 16px; }
+#xem button { display: block; margin: 16px auto 8px; }
+@media (prefers-reduced-motion: reduce) { dialog[open] { animation: none; } }
+</style>
+</head>
+<body>
+<canvas id="canh" tabindex="0" aria-label="Cánh đồng tuyết 3D"></canvas>
+
+<div id="dem" class="an" role="status"></div>
+<button id="nhac" class="an" aria-pressed="true">Tắt nhạc</button>
+<div id="loi" class="an" role="status"></div>
+<div id="can" class="an"><i></i></div>
+<button id="hanh-dong" class="nut an"></button>
+
+<section id="mo-dau">
+  <h1></h1>
+  <p></p>
+  <button class="nut" id="bat-dau"></button>
+  <small id="cach-choi"></small>
+</section>
+
+<dialog id="thu"><div class="to"><h2></h2><div id="doan"></div><p class="ky"></p><button class="nut"></button></div></dialog>
+<dialog id="xem"><figure><img alt=""><figcaption></figcaption></figure><button class="nut">Đi tiếp</button></dialog>
+
+<script src="lib/three.min.js"></script>
+<script src="photos.js"></script>
+<script src="loi-chuc.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
