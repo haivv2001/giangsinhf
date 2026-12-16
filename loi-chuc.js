@@ -32,5 +32,13 @@ const NOEL = {
   },
 
   // Lời thoại sau khi trời sáng
-  chaoSang: ['Anh đây rồi!', 'Giáng sinh an lành nhé, em yêu.', 'Mình đi dạo tiếp thôi.'],
+  chaoSang: ['Anh đây rồi!', 'Giáng sinh an lành nhé, em yêu.', 'Mình lên mái nhà ngắm sao nhé?'],
+
+  // Lời thoại ở ngôi nhà có thang
+  maiNha: {
+    goiY: 'Nhà kia có thang lên mái kìa!',       // lúc đi ngang ngôi nhà
+    ngoi: 'Oa, nhiều sao quá!',                   // khi ngồi một mình
+    cungAnh: 'Bầu trời này anh tặng em đấy.',     // khi hai người cùng ngồi
+    saoBang: 'Sao băng kìa! Ước gì đi nào.',
+  },
 };

@@ -47,6 +47,10 @@ button:focus-visible { outline: 3px solid var(--vang); outline-offset: 3px; }
 #hanh-dong:hover { transform: translateX(-50%) translateY(-1px); }
 #hanh-dong:active { transform: translateX(-50%) translateY(4px); }
 
+#hanh-dong.goc { left: auto; right: 24px; transform: none; }
+#hanh-dong.goc:hover { transform: translateY(-1px); }
+#hanh-dong.goc:active { transform: translateY(4px); }
+
 #can { position: fixed; left: 26px; bottom: max(26px, env(safe-area-inset-bottom)); width: 112px; height: 112px; border-radius: 50%;
   background: rgba(255,244,223,.14); border: 2px solid rgba(255,244,223,.4); touch-action: none; display: none; transition: opacity .5s; }
 #can i { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px; border-radius: 50%; background: var(--kem); opacity: .88; }
